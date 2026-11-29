@@ -1,0 +1,20 @@
+{
+  "name": "opencode-kitchen-boops",
+  "version": "0.1.0",
+  "description": "OpenCode plugin that plays three boop sounds when the agent finishes an answer.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src"],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "audio",
+    "notification",
+    "boop",
+    "alert"
+  ],
+  "license": "MIT",
+  "author": "Alexander Grigoriev (Closegamer)"
+}
