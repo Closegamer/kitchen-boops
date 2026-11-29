@@ -87,3 +87,7 @@ Remove the entry from `plugins` and save the config. Run `/reload` if needed.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+writtenBy('Closegamer', 2026)
