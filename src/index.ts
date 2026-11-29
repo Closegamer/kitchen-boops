@@ -16,9 +16,9 @@ type PluginContext = {
   options?: Options
   event: {
     subscribe(options: {
-      types: ["session.idle"]
+      types: ["session.execution.succeeded"]
       signal?: AbortSignal
-    }): AsyncIterable<{ type: "session.idle" }>
+    }): AsyncIterable<{ type: "session.execution.succeeded" }>
   }
 }
 
@@ -134,7 +134,8 @@ export default {
 
     void (async () => {
       try {
-        for await (const _event of ctx.event.subscribe({ types: ["session.idle"], signal: controller.signal })) {
+        // v2.2.0 does not emit session.idle; execution.succeeded marks the end of a turn.
+        for await (const _event of ctx.event.subscribe({ types: ["session.execution.succeeded"], signal: controller.signal })) {
           const now = Date.now()
           if (now - last < debounceMs) continue
           last = now
