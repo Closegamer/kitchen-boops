@@ -20,6 +20,12 @@ type PluginContext = {
       signal?: AbortSignal
     }): AsyncIterable<{ type: "session.execution.succeeded" }>
   }
+  session?: {
+    hook(
+      name: "http.response",
+      callback: (event: { kind: string; response: Response }) => void,
+    ): Promise<unknown>
+  }
 }
 
 const DEFAULTS = {
@@ -132,19 +138,40 @@ export default {
     const controller = new AbortController()
     let last = 0
 
+    const fire = () => {
+      const now = Date.now()
+      if (now - last < debounceMs) return
+      last = now
+      play(count, frequency, durationMs, gapMs)
+    }
+
     void (async () => {
       try {
         // v2.2.0 does not emit session.idle; execution.succeeded marks the end of a turn.
         for await (const _event of ctx.event.subscribe({ types: ["session.execution.succeeded"], signal: controller.signal })) {
-          const now = Date.now()
-          if (now - last < debounceMs) continue
-          last = now
-          play(count, frequency, durationMs, gapMs)
+          fire()
         }
       } catch {
         // The subscription is aborted when the plugin unloads.
       }
     })()
+
+    try {
+      // Fallback for clients where the event stream does not reach this plugin instance.
+      await ctx.session?.hook("http.response", (event) => {
+        if (event.kind !== "primary") return
+        const copy = event.response.clone()
+        void copy
+          .text()
+          .then((text) => {
+            if (/"(tool_use|tool_calls|function_call)"/.test(text)) return
+            fire()
+          })
+          .catch(() => {})
+      })
+    } catch {
+      // Older OpenCode versions may not expose this hook.
+    }
 
     return () => controller.abort()
   },
